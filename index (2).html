@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Програмчлалын хэлний тухай ойлгомжтой, сонирхолтой танилцуулга.">
+  <title>CodeWorld — Програмчлалын хэл</title>
+  <style>
+    :root {
+      --bg: #080d1b;
+      --panel: #111a30;
+      --panel2: #172440;
+      --text: #f4f7ff;
+      --muted: #aab7d0;
+      --cyan: #52e3e8;
+      --violet: #a78bfa;
+      --pink: #fb82b4;
+      --line: rgba(255,255,255,.11);
+      --shadow: 0 22px 60px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--text);
+      background:
+        radial-gradient(circle at 85% 8%, rgba(112,82,230,.19), transparent 28rem),
+        radial-gradient(circle at 8% 32%, rgba(36,199,218,.12), transparent 25rem),
+        var(--bg);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(16px);
+      background: rgba(8,13,27,.82);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { min-height: 72px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px; }
+    .brand-mark {
+      width:36px; height:36px; display:grid; place-items:center; border-radius:12px;
+      color:#07111d; font-weight:900; background:linear-gradient(135deg,var(--cyan),var(--violet));
+    }
+    .navlinks { display:flex; gap:22px; color:var(--muted); font-size:14px; }
+    .navlinks a:hover { color:var(--cyan); }
+    .menu-btn { display:none; background:transparent; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 12px; }
+    .hero { padding:92px 0 74px; display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:52px; }
+    .eyebrow { color:var(--cyan); text-transform:uppercase; letter-spacing:2px; font-size:12px; font-weight:800; }
+    h1 { font-size:clamp(42px,6vw,72px); line-height:1.04; letter-spacing:-2.5px; margin:16px 0 20px; }
+    .gradient { background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .lead { color:var(--muted); font-size:18px; max-width:600px; }
+    .actions { display:flex; gap:13px; flex-wrap:wrap; margin-top:30px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:12px 19px; border-radius:12px; font-weight:750; border:1px solid var(--line); transition:.2s; cursor:pointer; }
+    .btn-primary { color:#06111b; background:linear-gradient(110deg,var(--cyan),#8de9d7); border:0; }
+    .btn:hover { transform:translateY(-2px); }
+    .btn-ghost { background:rgba(255,255,255,.04); }
+    .code-window { background:rgba(17,26,48,.9); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); overflow:hidden; transform:rotate(1deg); }
+    .window-top { padding:14px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; }
+    .dot { width:9px;height:9px;border-radius:50%; background:#fb7185; } .dot:nth-child(2){background:#fbbf24}.dot:nth-child(3){background:#34d399}
+    pre { margin:0; padding:26px 25px 30px; color:#dce7ff; font:14px/2 "Consolas",monospace; white-space:pre-wrap; }
+    .kw { color:#c4a7ff; } .str { color:#91e8c3; } .fn { color:#65dce5; } .comment { color:#7183a7; }
+    section { padding:68px 0; }
+    .section-head { max-width:680px; margin-bottom:30px; }
+    .section-head h2 { font-size:clamp(28px,4vw,42px); line-height:1.15; margin:9px 0 12px; }
+    .section-head p { color:var(--muted); margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .card { background:linear-gradient(145deg,rgba(23,36,64,.95),rgba(15,24,44,.95)); border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 12px 35px rgba(0,0,0,.12); }
+    .icon { width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:21px;margin-bottom:16px;background:rgba(82,227,232,.12);color:var(--cyan); }
+    .card h3 { margin:0 0 8px; font-size:19px; }
+    .card p { color:var(--muted); margin:0; font-size:14px; }
+    .split { display:grid; grid-template-columns:.9fr 1.1fr; gap:26px; align-items:stretch; }
+    .note { background:linear-gradient(140deg,rgba(82,227,232,.12),rgba(167,139,250,.12)); border:1px solid var(--line); border-radius:20px; padding:28px; }
+    .note h3 { margin-top:0; font-size:23px; }
+    .note p { color:var(--muted); }
+    .steps { display:grid; gap:12px; }
+    .step { display:flex; gap:15px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:15px; padding:17px; }
+    .num { flex:0 0 34px; height:34px; display:grid;place-items:center;border-radius:11px;background:rgba(167,139,250,.18);color:var(--violet);font-weight:800; }
+    .step strong { display:block; margin-bottom:3px; }
+    .step span { color:var(--muted); font-size:14px; }
+    .language-card { position:relative; overflow:hidden; }
+    .language-card:after { content:""; position:absolute; width:110px;height:110px;right:-35px;top:-40px;border-radius:50%;background:var(--glow,rgba(82,227,232,.12)); }
+    .tag { display:inline-block; font-size:11px; color:var(--cyan); background:rgba(82,227,232,.1); padding:4px 9px; border-radius:30px; margin-bottom:10px; }
+    .language-card h3 { font-size:22px; }
+    .code-demo { background:#070c18; border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+    .demo-head { padding:14px 18px; color:var(--muted); border-bottom:1px solid var(--line); font-size:13px; }
+    .demo-body { padding:22px; display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; }
+    .demo-body pre { padding:0; font-size:15px; }
+    .output { background:rgba(82,227,232,.1); color:var(--cyan); padding:14px 18px; border-radius:12px; min-width:135px; font-weight:800; text-align:center; }
+    .quiz { background:linear-gradient(135deg,#172440,#111a30); border:1px solid var(--line); border-radius:20px; padding:28px; }
+    .quiz-options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0; }
+    .quiz-options button { background:rgba(255,255,255,.04); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:13px; cursor:pointer; }
+    .quiz-options button:hover { border-color:var(--cyan); }
+    #quiz-result { color:var(--cyan); min-height:26px; font-weight:700; }
+    footer { border-top:1px solid var(--line); padding:30px 0; color:var(--muted); font-size:13px; }
+    footer .foot { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    @media(max-width:800px) {
+      .hero,.split { grid-template-columns:1fr; }
+      .hero { padding-top:65px; gap:35px; }
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .navlinks { display:none; position:absolute; top:72px; left:0; right:0; padding:18px 22px; background:#0b1325; flex-direction:column; border-bottom:1px solid var(--line); }
+      .navlinks.open { display:flex; }
+      .menu-btn { display:block; }
+    }
+    @media(max-width:540px) {
+      .grid { grid-template-columns:1fr; }
+      .quiz-options { grid-template-columns:1fr; }
+      .demo-body { grid-template-columns:1fr; }
+      .output { text-align:left; }
+      h1 { letter-spacing:-1.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="brand-mark">&lt;/&gt;</span> CodeWorld</a>
+      <nav class="navlinks" id="navlinks">
+        <a href="#about">Танилцуулга</a><a href="#types">Хэлүүд</a><a href="#how">Ажиллах зарчим</a><a href="#quiz">Сорил</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Цэс нээх">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow">Мэдээлэл зүй • Сургалтын төсөл</div>
+        <h1>Код бич.<br><span class="gradient">Ирээдүйг бүтээ.</span></h1>
+        <p class="lead">Програмчлалын хэл гэж юу вэ, ямар төрлүүдтэй, бидний өдөр тутмын амьдралд хэрхэн ашиглагддагийг хамтдаа судалцгаая.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#about">Судалж эхлэх ↗</a>
+          <a class="btn btn-ghost" href="#quiz">Өөрийгөө сорих</a>
+        </div>
+      </div>
+      <div class="code-window" aria-label="Кодын жишээ">
+        <div class="window-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">hello_world.py</span></div>
+        <pre><span class="comment"># Миний анхны программ</span>
+<span class="kw">name</span> = <span class="str">"Дэлхий"</span>
+<span class="kw">message</span> = <span class="str">"Сайн уу, "</span> + name
+
+<span class="fn">print</span>(message)
+
+<span class="comment"># Үр дүн:</span>
+<span class="str">Сайн уу, Дэлхий</span></pre>
+      </div>
+    </div>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">01 / Үндсэн ойлголт</div>
+          <h2>Програмчлалын хэл гэж юу вэ?</h2>
+          <p>Компьютерт ямар үйлдэл хийхийг зааж өгөхийн тулд ашигладаг, тодорхой дүрэмтэй хэл юм.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">⌨️</div><h3>Заавар бичих</h3><p>Программист компьютерийн ойлгож ажиллуулах зааврыг код хэлбэрээр бичдэг.</p></article>
+          <article class="card"><div class="icon">⚙️</div><h3>Боловсруулах</h3><p>Программ зааврыг боловсруулж, өгөгдөл дээр үйлдэл гүйцэтгэнэ.</p></article>
+          <article class="card"><div class="icon">✨</div><h3>Үр дүн гаргах</h3><p>Тооцоолол, мэдээлэл, зураг, тоглоом зэрэг үр дүнг хэрэглэгчид харуулна.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="types">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">02 / Түгээмэл хэлүүд</div>
+          <h2>Ямар ямар програмчлалын хэл байдаг вэ?</h2>
+          <p>Хэл бүр өөрийн онцлог, хэрэглээтэй. Доорх нь түгээмэл жишээнүүд юм.</p>
+        </div>
+        <div class="grid">
+          <article class="card language-card" style="--glow:rgba(82,227,232,.17)"><span class="tag">Эхлэгчдэд ээлтэй</span><h3>Python 🐍</h3><p>Уншихад ойлгомжтой бичиглэлтэй. Өгөгдөл боловсруулах, автоматжуулалт, хиймэл оюун зэрэгт хэрэглэнэ.</p></article>
+          <article class="card language-card" style="--glow:rgba(251,130,180,.16)"><span class="tag">Вэб хөгжүүлэлт</span><h3>JavaScript ⚡</h3><p>Вэб хуудсыг хөдөлгөөнтэй, хэрэглэгчтэй харилцдаг болгоход өргөн ашиглана.</p></article>
+          <article class="card language-card" style="--glow:rgba(167,139,250,.18)"><span class="tag">Олон талын хэрэглээ</span><h3>Java ☕</h3><p>Байгууллагын систем, серверийн программ болон Android хөгжүүлэлтэд хэрэглэгддэг.</p></article>
+          <article class="card language-card" style="--glow:rgba(82,227,232,.17)"><span class="tag">Программ ба тоглоом</span><h3>C# 🎮</h3><p>Windows программ, веб үйлчилгээ болон Unity ашигласан тоглоом хөгжүүлэхэд хэрэглэнэ.</p></article>
+          <article class="card language-card" style="--glow:rgba(251,130,180,.16)"><span class="tag">Системийн хөгжүүлэлт</span><h3>C / C++ 💻</h3><p>Өндөр гүйцэтгэл шаардсан программ, системийн болон төхөөрөмжийн программчлалд ашиглана.</p></article>
+          <article class="card language-card" style="--glow:rgba(167,139,250,.18)"><span class="tag">Apple орчин</span><h3>Swift 🍎</h3><p>iPhone, iPad, Mac зэрэг Apple-ийн төхөөрөмжид зориулсан апп хөгжүүлэхэд хэрэглэнэ.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">03 / Ажиллах зарчим</div>
+          <h2>Программ хэрхэн ажилладаг вэ?</h2>
+          <p>Ихэнх программын үйл явцыг оролт, боловсруулалт, гаралт гэсэн гурван хэсгээр ойлгож болно.</p>
+        </div>
+        <div class="split">
+          <div class="note">
+            <h3>Энгийн жишээ: хоёр тоо нэмэх</h3>
+            <p>Хэрэглэгч 2 болон 3 гэсэн тоо оруулна. Программ тэдгээрийг нэмээд 5 гэсэн хариуг харуулна.</p>
+            <div class="code-demo">
+              <div class="demo-head">Python жишээ</div>
+              <div class="demo-body">
+                <pre><span class="kw">a</span> = 2
+<span class="kw">b</span> = 3
+<span class="kw">print</span>(a + b)</pre>
+                <div class="output">Гаралт<br><strong>5</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="num">1</div><div><strong>Оролт (Input)</strong><span>Хэрэглэгч эсвэл өөр эх үүсвэрээс мэдээлэл авна. Жишээ нь: 2 ба 3.</span></div></div>
+            <div class="step"><div class="num">2</div><div><strong>Боловсруулалт (Process)</strong><span>Программ зааврын дагуу үйлдэл хийнэ. Жишээ нь: 2 + 3.</span></div></div>
+            <div class="step"><div class="num">3</div><div><strong>Гаралт (Output)</strong><span>Боловсруулсан үр дүнг харуулна. Жишээ нь: 5.</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">04 / Бодит хэрэглээ</div>
+          <h2>Програмчлал бидний амьдралд</h2>
+          <p>Бидний өдөр тутам ашигладаг олон технологийн ард программчлал ажиллаж байдаг.</p>
+        </div>
+        <div class="grid">
+          <article class="card"><div class="icon">🌐</div><h3>Вэбсайт</h3><p>Мэдээллийн сайт, онлайн дэлгүүр, сургалтын платформ.</p></article>
+          <article class="card"><div class="icon">📱</div><h3>Гар утасны апп</h3><p>Харилцаа холбоо, банк, зураг болон газрын зургийн апп.</p></article>
+          <article class="card"><div class="icon">🤖</div><h3>Хиймэл оюун</h3><p>Хэл боловсруулах, зураг таних, зөвлөмж гаргах систем.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">05 / Мэдлэгээ шалгах</div>
+          <h2>Богино сорил</h2>
+          <p>Зөв хариултыг сонгоод мэдлэгээ бататгаарай.</p>
+        </div>
+        <div class="quiz">
+          <h3>Програмчлалын хэлний гол үүрэг юу вэ?</h3>
+          <div class="quiz-options">
+            <button onclick="answerQuiz(false)">Зөвхөн зураг зурах</button>
+            <button onclick="answerQuiz(true)">Компьютерт заавар өгөх</button>
+            <button onclick="answerQuiz(false)">Интернетийн хурд нэмэх</button>
+          </div>
+          <div id="quiz-result" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 CodeWorld • Програмчлалын хэл</span>
+      <span>Мэдээлэл зүйн хичээлийн танилцуулга</span>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const navlinks = document.getElementById('navlinks');
+    menuBtn.addEventListener('click', () => navlinks.classList.toggle('open'));
+    navlinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => navlinks.classList.remove('open')));
+    function answerQuiz(correct) {
+      const result = document.getElementById('quiz-result');
+      result.textContent = correct
+        ? 'Зөв байна! Програмчлалын хэлээр компьютерт заавар өгдөг. 🎉'
+        : 'Дахин оролдоорой. Програмчлалын хэлний гол зорилго нь компьютерт заавар өгөх юм.';
+    }
+  </script>
+</body>
+</html>
